@@ -39,7 +39,7 @@ class Player : public GameObject {
         void resolveCollision(const Platform& p);
 //        void resolveEnemyCollision(Enemy& e);
         void bounce();
-//        void collectCoin(Coin& c);
+        void collectCoin(Coin& c);
         void takeDamage();
         bool isInvincible() const;
         void respawn();
@@ -49,6 +49,9 @@ class Player : public GameObject {
         int getScore() const;
         int getLives() const;
         Player& operator+=(int points);
+        void setName(const string& newName);
+        string getName() const;
+        string getScore() const;
 };
 
 #endif
