@@ -5,6 +5,7 @@
 
 using namespace sf;
 
+
 class Coin : public GameObject {
     private:
         int value;
