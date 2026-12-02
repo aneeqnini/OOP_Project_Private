@@ -6,7 +6,7 @@ using namespace sf;
 using namespace std;
 
 //singleton wooo
-AssetManager::AssetManager() : music(nullptr) {}
+AssetManager::AssetManager(){}
 
 AssetManager& AssetManager::getInstance() {
     static AssetManager instance;
@@ -40,7 +40,6 @@ void AssetManager::playSound(const string& name) {
         bool loaded = false;
         if (buffer.loadFromFile(("assets/sounds/" + name + ".mp3"))) {
             loaded = true; //load required sound
-            break;
         }
         
         if (!loaded) {

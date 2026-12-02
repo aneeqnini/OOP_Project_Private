@@ -4,7 +4,7 @@
 #include <string>
 #include <ostream>
 #include "ScoreRecord.hpp"
-
+#include <iostream>
 using namespace std;
 
 
@@ -21,4 +21,5 @@ class ScoreBoard {
         bool save() const;
         const vector<ScoreRecord>& getRecords() const;
 };
+
 #endif

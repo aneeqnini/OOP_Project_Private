@@ -51,7 +51,6 @@ class Player : public GameObject {
         Player& operator+=(int points);
         void setName(const string& newName);
         string getName() const;
-        string getScore() const;
 };
 
 #endif
