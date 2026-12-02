@@ -1,5 +1,6 @@
 #include "ScoreRecord.hpp"
 #include <sstream>
+#include <iostream>
 
 using namespace std;
 
@@ -47,7 +48,6 @@ ScoreRecord ScoreRecord::fromCsv(const string& line) {
     if (!date.empty() && date.back() == '\r')
         date.pop_back(); // remove \r which shows up sometimes
 
-    int parsedScore = 0;
     int parsedScore = 0;
     try {
         if (scoreStr.empty()) {
