@@ -1,6 +1,7 @@
 #ifndef PLAYER_HPP
 #define PLAYER_HPP
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <string>
 #include "GameObject.hpp"
 #include "Platform.hpp"
@@ -23,6 +24,11 @@ class Player : public GameObject {
         bool onGround;
         float spawnX;
         float spawnY;
+        float invincibleTimer;
+        SoundBuffer jumpBuffer;
+        SoundBuffer damageBuffer;
+        Sound jumpSound;
+        Sound damageSound;
 
     public:
         Player(float x, float y);
@@ -34,7 +40,8 @@ class Player : public GameObject {
 //        void resolveEnemyCollision(Enemy& e);
         void bounce();
 //        void collectCoin(Coin& c);
-//        void takeDamage();
+        void takeDamage();
+        bool isInvincible() const;
         void respawn();
         void setSpawn(float x, float y);
         bool isAlive() const;

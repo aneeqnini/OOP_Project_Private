@@ -1,6 +1,7 @@
 #include "Player.hpp"
 #include <algorithm>
 #include <optional>
+#include <iostream>
 
 using namespace sf;
 using namespace std;
@@ -9,6 +10,7 @@ namespace {
     const float GRAVITY = 1400.f;
     const float MAX_FALL_SPEED = 900.f;
     const int   START_LIVES = 3;
+    const float INVINCIBLE_TIME = 2.f;
 }
 
 
@@ -23,7 +25,15 @@ Player::Player(float x, float y)
       jumpStrength(620.f),
       onGround(false),
       spawnX(x),
-      spawnY(y) {}
+      spawnY(y),
+      invincibleTimer(0.f),
+      jumpSound(jumpBuffer),
+      damageSound(damageBuffer) {
+    if (!jumpBuffer.loadFromFile("assets/sounds/jump.mp3"))
+        cout << "Could not load jump sound" << endl;
+    if (!damageBuffer.loadFromFile("assets/sounds/damage.mp3"))
+        cout << "Could not load damage sound" << endl;
+}
 
 
 void Player::handleInput() {
@@ -42,6 +52,9 @@ void Player::handleInput() {
 
 
 void Player::update(float deltaTime) {
+    if (invincibleTimer > 0.f)
+        invincibleTimer -= deltaTime;
+
     velocityY += GRAVITY * deltaTime;
     velocityY = min(velocityY, MAX_FALL_SPEED);
 
@@ -55,10 +68,13 @@ void Player::update(float deltaTime) {
 
 
 void Player::draw(RenderWindow &window) {
+    if (isInvincible() && (int)(invincibleTimer * 10) % 2 == 0)
+        return;
+
     RectangleShape body({width, height});
     body.setPosition({x, y});
-    body.setFillColor(Color(66, 133, 244));
-    body.setOutlineColor(Color(25, 60, 140));
+    body.setFillColor(Color(210, 54, 31));
+    body.setOutlineColor(Color(60, 60, 60));
     body.setOutlineThickness(-2.f);
     window.draw(body);
 }
@@ -68,6 +84,7 @@ void Player::jump() {
     if (onGround) {
         velocityY = -jumpStrength;
         onGround = false;
+        jumpSound.play();
     }
 }
 
@@ -101,6 +118,19 @@ void Player::bounce() {
 }
 
 
+void Player::takeDamage() {
+    lives--;
+    damageSound.play();
+    respawn();
+    invincibleTimer = INVINCIBLE_TIME;
+}
+
+
+bool Player::isInvincible() const {
+    return invincibleTimer > 0.f;
+}
+
+
 void Player::respawn() {
     x = spawnX;
     y = spawnY;
@@ -123,6 +153,7 @@ bool Player::isAlive() const {
 void Player::resetRun() {
     lives = START_LIVES;
     score = 0;
+    invincibleTimer = 0.f;
     respawn();
 }
 

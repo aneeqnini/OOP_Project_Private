@@ -15,14 +15,14 @@ void Platform::update(float deltaTime) {
 void Platform::draw(RenderWindow &window) {
     RectangleShape body({width, height});
     body.setPosition({x, y});
-    body.setFillColor(Color(139, 94, 60));
-    body.setOutlineColor(Color(90, 60, 35));
+    body.setFillColor(Color(21, 20, 47));
+    body.setOutlineColor(Color(89, 238, 235));
     body.setOutlineThickness(-2.f);
     window.draw(body);
 
     float grassHeight = height < 10.f ? height : 10.f;
     RectangleShape grass({width, grassHeight});
     grass.setPosition({x, y});
-    grass.setFillColor(Color(76, 175, 80));
+    grass.setFillColor(Color(89, 238, 235));
     window.draw(grass);
 }
