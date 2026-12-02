@@ -1,6 +1,7 @@
 #include "Game.hpp"
 #include <optional>
 #include <iostream>
+#include "AssetManager.hpp"
 
 using namespace sf;
 using namespace std;
@@ -9,7 +10,10 @@ using namespace std;
 Game::Game()
     : window(VideoMode({960, 540}), "Energy Dash"),
       player(450.f, 200.f),
-      platform(180.f, 420.f, 600.f, 40.f),
+      currentLevel(1),
+      camera(FloatRect({0.f, 0.f}, {960.f, 540.f})),
+      scoreBoard("highscores.csv", 10),
+      scoreSaved(false),
       state(GameState::MENU),
       music(musicBuffer) {
     window.setFramerateLimit(60);
@@ -85,7 +89,27 @@ void Game::handleKey(Keyboard::Key key) {
 
 void Game::startGame() {
     player.resetRun();
+    scoreSaved = false;
+    loadLevel(1);
     state = GameState::PLAYING;
+}
+
+
+void Game::loadLevel(int number) {
+    currentLevel = number;
+    level = make_unique<Level>(number);
+    level->loadFromFile("levels/level" + to_string(number) + ".txt");
+
+    player.setSpawn(level->getSpawnX(), level->getSpawnY());
+    player.respawn();
+}
+
+
+void Game::saveScore() {
+    if (scoreSaved == false) {
+        scoreBoard.addScore(player.getName(), player.getScore());
+        scoreSaved = true;
+    }
 }
 
 
@@ -100,22 +124,45 @@ void Game::update(float deltaTime) {
 
     player.handleInput();
     player.update(deltaTime);
-    player.resolveCollision(platform);
+    level->update(player, deltaTime);
 
-    if (player.getBounds().position.y > 600.f)
+    if (player.getBounds().position.y > level->getHeight() + 100.f)
         player.takeDamage();
 
-    if (!player.isAlive())
+    if (level->isCompleted()) {
+        AssetManager::getInstance().playSound("level_complete");
+        if (currentLevel < 3) {
+            loadLevel(currentLevel + 1);
+        } else {
+            state = GameState::VICTORY;
+            saveScore();
+        }
+    }
+
+    if (!player.isAlive()) {
         state = GameState::GAME_OVER;
+        saveScore();
+    }
 }
 
 
 void Game::render() {
     window.clear(Color(38, 23, 68));
 
-    if (state == GameState::PLAYING || state == GameState::PAUSED) {
-        platform.draw(window);
+    if ((state == GameState::PLAYING || state == GameState::PAUSED) && level) {
+        // camera follows the player but stops at the ends of the level
+        float cameraX = player.getBounds().position.x + 16.f;
+        if (cameraX > level->getWidth() - 480.f)
+            cameraX = level->getWidth() - 480.f;
+        if (cameraX < 480.f)
+            cameraX = 480.f;
+        camera.setCenter({cameraX, 270.f});
+
+        window.setView(camera);
+        level->draw(window);
         player.draw(window);
+
+        window.setView(window.getDefaultView());
         drawHUD();
     }
 
@@ -182,9 +229,19 @@ void Game::drawVictory() {
 
 
 void Game::drawHighScores() {
-    drawText("HIGH SCORES", 100.f, 48, Color(89, 238, 235));
-    drawText("Coming soon", 260.f, 24, Color::White);
-    drawText("ENTER - Back", 400.f, 24, Color::White);
+    drawText("HIGH SCORES", 60.f, 48, Color(89, 238, 235));
+
+    const vector<ScoreRecord>& records = scoreBoard.getRecords();
+    if (records.empty())
+        drawText("No scores yet", 240.f, 20, Color::White);
+
+    for (int i = 0; i < (int)records.size() && i < 5; i++) {
+        string line = to_string(i + 1) + ". " + records[i].getPlayerName()
+                    + "  " + to_string(records[i].getScore());
+        drawText(line, 160.f + i * 45.f, 20, Color::White);
+    }
+
+    drawText("ENTER - Back", 440.f, 24, Color::White);
 }
 
 
@@ -227,5 +284,7 @@ void Game::drawHUD() {
     icon.setPosition({736.f, 20.f});
     window.draw(icon);
 
-    drawText("Energy: 0/0", 26.f, 16, Color::White, 860.f);
+    drawText("Energy: " + to_string(level->getCoinsCollected()) + "/"
+             + to_string(level->getRequiredCoins()), 26.f, 16, Color::White, 860.f);
+    drawText("Level " + to_string(currentLevel), 56.f, 12, Color(89, 238, 235));
 }

@@ -3,9 +3,11 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <string>
+#include <memory>
 #include "Player.hpp"
-#include "Platform.hpp"
 #include "GameState.hpp"
+#include "Level.hpp"
+#include "ScoreBoard.hpp"
 
 using namespace sf;
 
@@ -14,7 +16,11 @@ class Game {
     private:
         RenderWindow window;
         Player player;
-        Platform platform;
+        unique_ptr<Level> level;
+        int currentLevel;
+        View camera;
+        ScoreBoard scoreBoard;
+        bool scoreSaved;
         GameState state;
         Font font;
         Texture energyTexture;
@@ -23,6 +29,8 @@ class Game {
         void processEvents();
         void handleKey(Keyboard::Key key);
         void startGame();
+        void loadLevel(int number);
+        void saveScore();
         void update(float deltaTime);
         void render();
         void drawText(const std::string& str, float y, unsigned int size, Color color, float x = 480.f);

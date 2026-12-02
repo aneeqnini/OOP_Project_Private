@@ -6,8 +6,7 @@ using namespace std;
 
 string getCurrentDate() {
     time_t now = time(0);
-    tm t;
-    localtime_s(&t, &now);      // splits seconds into year, month, and day
+    tm t = *localtime(&now);    // splits seconds into year, month, and day
 
     string year  = to_string(1900 + t.tm_year); //time starts at jan 1970
     string month = to_string(1 + t.tm_mon);
