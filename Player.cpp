@@ -141,3 +141,23 @@ Player& Player::operator+=(int points) {
     score += points;
     return *this;
 }
+
+void Player::collectCoin(Coin& c) {
+    if (!c.isCollected()) {
+        *this += c.collect();
+    }
+}
+
+
+void Player::setName(const string& newName) {
+    if (newName.empty()) {
+        name = "Player";
+    } else {
+        name = newName;
+    }
+}
+
+
+string Player::getName() const {
+    return name;
+}
