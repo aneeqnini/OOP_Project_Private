@@ -26,7 +26,7 @@ Font& AssetManager::getFont() {
 }
 
 void AssetManager::playSound(const string& name) {
-    for (size_t i = 0; i < activeSounds.size(); ) {
+    for (int i = 0; i < activeSounds.size(); ) {
         if (activeSounds[i].getStatus() == Sound::Status::Stopped) {
             activeSounds.erase(activeSounds.begin() + i);
         } else {

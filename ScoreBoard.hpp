@@ -15,7 +15,7 @@ class ScoreBoard {
         string filePath;
 
     public:
-        ScoreBoard(const string& filePath, int maxEntries);
+        ScoreBoard(const string& filePath = "highscores.csv", int maxEntries = 10);
         void addScore(const string& name, int score);
         bool load();
         bool save() const;
