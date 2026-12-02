@@ -20,7 +20,5 @@ class ScoreBoard {
         bool load();
         bool save() const;
         const vector<ScoreRecord>& getRecords() const;
-        friend ostream& operator<<(ostream& os, const ScoreBoard& b);
 };
-
 #endif

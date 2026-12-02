@@ -1,42 +1,47 @@
 #include "ScoreBoard.hpp"
-#include <algorithm>
 #include <ctime>
 #include <fstream>
-#include <functional>
 
 using namespace std;
 
-namespace {
-    string getCurrentDate() {
-        time_t now = time(nullptr);
-        tm localTime{};
-#ifdef _WIN32
-        localtime_s(&localTime, &now);
-#else
-        localtime_r(&now, &localTime);
-#endif
-        char buffer[16];
-        strftime(buffer, sizeof(buffer), "%Y-%m-%d", &localTime);
-        return string(buffer);
-    }
+string getCurrentDate() {
+    time_t now = time(0);
+    tm t;
+    localtime_s(&t, &now);      // splits seconds into year, month, and day
+
+    string year  = to_string(1900 + t.tm_year); //time starts at jan 1970
+    string month = to_string(1 + t.tm_mon);
+    string day   = to_string(t.tm_mday);
+
+    return year + "-" + month + "-" + day;
 }
 
 ScoreBoard::ScoreBoard(const string& filePath, int maxEntries)
     : maxEntries(maxEntries), filePath(filePath) {
-    if (!filePath.empty()) {
-        load();
-    }
+    load();
 }
 
 void ScoreBoard::addScore(const string& name, int score) {
-    string finalName = name.empty() ? "Player" : name;
-    records.push_back(ScoreRecord(finalName, score, getCurrentDate()));
-    sort(records.begin(), records.end(), greater<ScoreRecord>());
-
-    if (maxEntries > 0 && static_cast<int>(records.size()) > maxEntries) {
-        records.erase(records.begin() + maxEntries, records.end());
+    string finalName = name;
+    if (finalName.empty()) {
+        finalName = "Player";
     }
 
+    records.push_back(ScoreRecord(finalName, score, getCurrentDate()));
+
+    int total = records.size(); // sort from highest score to lowest
+    for (int i = 0; i < total; i++) {
+        for (int j = i + 1; j < total; j++) {
+            if (records[j] > records[i]) {
+                ScoreRecord temp = records[i];
+                records[i] = records[j];
+                records[j] = temp; // selection/exchange sort type beat
+            }
+        }
+    }
+    while (maxEntries > 0 && (int)records.size() > maxEntries) {
+        records.pop_back(); // only top maxEntries scores
+    }
     save();
 }
 
@@ -56,9 +61,19 @@ bool ScoreBoard::load() {
         }
     }
 
-    sort(records.begin(), records.end(), greater<ScoreRecord>());
-    if (maxEntries > 0 && static_cast<int>(records.size()) > maxEntries) {
-        records.erase(records.begin() + maxEntries, records.end());
+    int total = records.size(); // same sort
+    for (int i = 0; i < total; i++) {
+        for (int j = i + 1; j < total; j++) {
+            if (records[j] > records[i]) {
+                ScoreRecord temp = records[i];
+                records[i] = records[j];
+                records[j] = temp;
+            }
+        }
+    }
+
+    while (maxEntries > 0 && (int)records.size() > maxEntries) {
+        records.pop_back();
     }
 
     return true;
@@ -72,7 +87,8 @@ bool ScoreBoard::save() const {
     if (!file.is_open())
         return false;
 
-    for (int i = 0; i < records.size(); i++) {
+    int total = records.size();
+    for (int i = 0; i < total; i++) {
         file << records[i].toCsv() << "\n";
     }
 
@@ -81,21 +97,4 @@ bool ScoreBoard::save() const {
 
 const vector<ScoreRecord>& ScoreBoard::getRecords() const {
     return records;
-}
-
-ostream& operator<<(ostream& os, const ScoreBoard& b) {
-    if (b.records.empty()) {
-        os << "No high scores recorded yet.\n";
-        return os;
-    }
-
-    for (int i = 0; i < b.records.size(); i++) {
-        os << (i + 1) << ". " << b.records[i].getPlayerName()
-           << " - " << b.records[i].getScore();
-        if (!b.records[i].getDate().empty()) {
-            os << " (" << b.records[i].getDate() << ")";
-        }
-        os << "\n";
-    }
-    return os;
 }
