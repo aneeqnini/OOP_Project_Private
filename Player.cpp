@@ -68,15 +68,80 @@ void Player::update(float deltaTime) {
 
 
 void Player::draw(RenderWindow &window) {
-    if (isInvincible() && (int)(invincibleTimer * 10) % 2 == 0)
-        return;
+    static Texture idleTex, jumpTex, hurtTex;
+    static bool loaded = false;
+    static bool texturesOk = false;
+    static Clock animClock;
+    static int frame = 0;
+    static bool facingRight = true;
 
-    RectangleShape body({width, height});
-    body.setPosition({x, y});
-    body.setFillColor(Color(210, 54, 31));
-    body.setOutlineColor(Color(60, 60, 60));
-    body.setOutlineThickness(-2.f);
-    window.draw(body);
+    if (!loaded) {
+        loaded = true;
+        texturesOk = idleTex.loadFromFile("assets/sprites/Cyborg_idle.png") &&
+                     jumpTex.loadFromFile("assets/sprites/Cyborg_jump.png") &&
+                     hurtTex.loadFromFile("assets/sprites/Cyborg_hurt.png");
+    }
+
+    if (!texturesOk) { //drawback if no sprites 
+        RectangleShape body({width, height});
+        body.setPosition({x, y});
+        body.setFillColor(Color(210, 54, 31));
+        body.setOutlineColor(Color(60, 60, 60));
+        body.setOutlineThickness(-2.f);
+        window.draw(body);
+        return;
+    }
+
+    if (velocityX > 0.f)
+        facingRight = true;
+    else if (velocityX < 0.f) //find direction facing
+        facingRight = false;
+
+    Texture* currentTex = &idleTex;
+    int frameCount = 4;
+    int frameIndex = 0;
+
+    if (isInvincible()) {
+        currentTex = &hurtTex;
+        frameCount = 2;
+        frameIndex = 1; // single red hurt frame
+    } else if (!onGround) {
+        currentTex = &jumpTex;
+        frameCount = 4;
+        frameIndex = 1; // single jump frame
+    } else {
+        currentTex = &idleTex;
+        frameCount = 4;
+        if (velocityX != 0.f) {
+            if (animClock.getElapsedTime().asSeconds() >= 0.12f) {
+                frame = (frame + 1) % 4;
+                animClock.restart();
+            } //go thru the 4 frames of the png, cycling
+            frameIndex = frame;
+        } else {
+            frame = 0;
+            frameIndex = 0;
+        }
+    }
+
+    int frameW = currentTex->getSize().x / frameCount;
+    int frameH = currentTex->getSize().y;
+
+    Sprite sprite(*currentTex);
+    sprite.setTextureRect(IntRect({frameIndex * frameW, 0}, {frameW, frameH}));
+
+    float scaleX = width / (float)frameW;
+    float scaleY = height / (float)frameH;
+
+    if (facingRight) {
+        sprite.setPosition({x, y});
+        sprite.setScale({scaleX, scaleY}); //flip based off direction
+    } else {
+        sprite.setPosition({x + width, y});
+        sprite.setScale({-scaleX, scaleY});
+    }
+
+    window.draw(sprite);
 }
 
 
